@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Account #{{ account.account_id }}{% endblock %}
+{% block content %}
+<h1>{{ account.account_type | capitalize }} #{{ account.account_id }}
+  {% if account.status != 'active' %}<span class="tag warn">{{ account.status }}</span>{% endif %}</h1>
+<p class="big">{{ account.balance | money }}</p>
+{% if user.role == 'admin' %}<p class="muted">Owner: <a href="/admin/customers/{{ account.user_id }}">{{ account.owner }}</a></p>{% endif %}
+
+<form class="inline" method="get">
+  <label>From <input type="date" name="start" value="{{ start }}"></label>
+  <label>To <input type="date" name="end" value="{{ end }}"></label>
+  <button type="submit">Filter</button>
+  {% if start or end %}<a href="/accounts/{{ account.account_id }}">Clear</a>{% endif %}
+</form>
+
+{% include "_txn_table.html" %}
+
+<div class="pager">
+  {% if page > 1 %}<a href="?start={{ start }}&end={{ end }}&page={{ page - 1 }}">← Newer</a>{% endif %}
+  <span class="muted">Page {{ page }}</span>
+  {% if has_next %}<a href="?start={{ start }}&end={{ end }}&page={{ page + 1 }}">Older →</a>{% endif %}
+</div>
+{% endblock %}

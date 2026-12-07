@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block content %}
+<h1>Ask the assistant</h1>
+<form class="inline search" method="post" action="/chat">
+  <input name="question" value="{{ question }}" maxlength="500" required autofocus
+         placeholder="How much did I spend on getting around the city last month?">
+  <button type="submit">Ask</button>
+</form>
+<p class="muted small">It answers from your own transactions and the help centre only. It can't move money.</p>
+
+{% if result %}
+<section class="card answer {{ 'flagged' if result.flagged }}">
+  <p>{{ result.text }}</p>
+  <p class="muted small">
+    {% if result.flagged %}Blocked by a guardrail.{% else %}Intent: {{ result.intent }} ·
+      {{ 'phrased by the local LLM' if result.llm_used else 'template answer' }}{% endif %}
+    {% if result.note %} · {{ result.note }}{% endif %}</p>
+  {% if result.txn_sources %}
+    <h3>Based on these transactions</h3>
+    {% set txns = result.txn_sources %}{% set show_score = false %}{% set show_account = true %}
+    {% include "_txn_table.html" %}
+  {% endif %}
+  {% if result.doc_sources %}
+    <h3>Based on these help articles</h3>
+    <ul>{% for d in result.doc_sources %}
+      <li><strong>{{ d.doc_title }}</strong> <span class="muted small">(similarity {{ '%.2f' | format(d.score) }})</span><br>{{ d.chunk_text }}</li>
+    {% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
+
+<h2>Your recent questions</h2>
+<ul class="history">
+{% for h in history %}
+  <li><span class="muted small">{{ h.created_at | dt }}</span>{% if h.guardrail_flag %} <span class="tag warn">blocked</span>{% endif %}<br>
+    <strong>{{ h.question }}</strong><br>{{ h.answer }}</li>
+{% else %}<li class="muted">No questions yet.</li>{% endfor %}
+</ul>
+{% endblock %}

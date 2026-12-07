@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Transfer{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Transfer money</h1>
+  {% if not accounts %}
+    <p class="muted">You need an active account to send money.</p>
+  {% else %}
+  <form method="post" action="/transfer">
+    <input type="hidden" name="idem_key" value="{{ idem_key }}">
+    <label>From
+      <select name="from_account" required>
+        {% for a in accounts %}<option value="{{ a.account_id }}">{{ a.account_type | capitalize }} #{{ a.account_id }} — {{ a.balance | money }}</option>{% endfor %}
+      </select></label>
+    <label>To account number
+      <input type="number" name="to_account" min="1" required list="own-accounts" placeholder="e.g. 3">
+      <datalist id="own-accounts">{% for a in accounts %}<option value="{{ a.account_id }}">{{ a.account_type }}</option>{% endfor %}</datalist>
+    </label>
+    <label>Amount ($) <input type="number" name="amount" min="0.01" step="0.01" required></label>
+    <label>Note (optional) <input name="description" maxlength="200" placeholder="Rent share to roommate"></label>
+    <button type="submit">Send</button>
+  </form>
+  <p class="muted small">Transfers are instant and free. Transfers to other customers are limited to $10,000.
+    Pressing Send twice only sends once.</p>
+  {% endif %}
+</section>
+{% endblock %}

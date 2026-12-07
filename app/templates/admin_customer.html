@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ cust.name }}{% endblock %}
+{% block content %}
+<p><a href="/admin/customers">← Customers</a></p>
+<h1>{{ cust.name }}</h1>
+<p class="muted">Customer #{{ cust.user_id }} · {{ cust.email }} · joined {{ cust.created_at | dt('%b %d, %Y') }}</p>
+
+<h2>Accounts</h2>
+<table>
+  <thead><tr><th>Account</th><th>Type</th><th class="num">Balance</th><th class="num">Transactions</th><th>Status</th><th>Change status</th></tr></thead>
+  <tbody>{% for a in accounts %}
+    <tr><td><a href="/accounts/{{ a.account_id }}">#{{ a.account_id }}</a></td><td>{{ a.account_type }}</td>
+      <td class="num">{{ a.balance | money }}</td><td class="num">{{ '{:,}'.format(a.n_txns) }}</td>
+      <td>{% if a.status != 'active' %}<span class="tag warn">{{ a.status }}</span>{% else %}active{% endif %}</td>
+      <td>{% if a.status != 'closed' %}
+        <form class="inline" method="post" action="/admin/accounts/{{ a.account_id }}/status">
+          {% if a.status == 'active' %}<button name="status" value="frozen">Freeze</button>
+          {% else %}<button name="status" value="active">Unfreeze</button>{% endif %}
+          <button name="status" value="closed" class="danger" {{ 'disabled title="Balance must be $0"' | safe if a.balance != 0 }}>Close</button>
+        </form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No accounts.</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Open a new account</h2>
+<form class="inline" method="post" action="/admin/customers/{{ cust.user_id }}/accounts">
+  <select name="account_type"><option>checking</option><option>savings</option></select>
+  <button type="submit">Open account</button>
+</form>
+{% endblock %}

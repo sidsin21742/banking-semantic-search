@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Assistant logs{% endblock %}
+{% block content %}
+<h1>Assistant logs</h1>
+<p>{% if flagged %}<a href="/admin/chats">Show all</a> · <strong>Blocked only</strong>{% else %}<strong>All</strong> · <a href="/admin/chats?flagged=1">Blocked only</a>{% endif %}
+  <span class="muted small">(latest 100)</span></p>
+<table>
+  <thead><tr><th>When</th><th>Customer</th><th>Question</th><th>Answer</th></tr></thead>
+  <tbody>{% for c in rows %}
+    <tr class="{{ 'flagged' if c.guardrail_flag }}"><td class="nowrap">{{ c.created_at | dt }}</td>
+      <td><a href="/admin/customers/{{ c.user_id }}">{{ c.name }}</a></td>
+      <td>{{ c.question }}{% if c.guardrail_flag %} <span class="tag warn">blocked</span>{% endif %}</td><td>{{ c.answer }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Nothing yet.</td></tr>{% endfor %}</tbody>
+</table>
+{% endblock %}

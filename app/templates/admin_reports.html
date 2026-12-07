@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Bank overview</h1>
+<div class="cards">
+  <div class="card"><div class="muted">Customers</div><div class="big">{{ '{:,}'.format(totals.customers) }}</div></div>
+  <div class="card"><div class="muted">Accounts</div><div class="big">{{ '{:,}'.format(totals.accounts) }}</div>
+    <div class="muted small">{{ totals.frozen }} frozen</div></div>
+  <div class="card"><div class="muted">Deposits held</div><div class="big">{{ totals.deposits_held | money }}</div></div>
+  <div class="card"><div class="muted">Transactions</div><div class="big">{{ '{:,}'.format(totals.txns) }}</div>
+    <div class="muted small">{{ totals.volume | money }} volume · avg {{ totals.avg_amount | money }}</div></div>
+  <div class="card"><div class="muted">Assistant questions</div><div class="big">{{ '{:,}'.format(chat.questions) }}</div>
+    <div class="muted small">{{ chat.users }} users · <a href="/admin/chats?flagged=1">{{ chat.flagged }} blocked</a></div></div>
+</div>
+
+<h2>Card spending by category · {{ month }}</h2>
+<table>
+  <thead><tr><th>Category</th><th class="num">Payments</th><th class="num">Total</th></tr></thead>
+  <tbody>{% for c in by_category %}
+    <tr><td>{{ c.category }}</td><td class="num">{{ '{:,}'.format(c.n) }}</td><td class="num">{{ c.total | money }}</td></tr>
+  {% else %}<tr><td colspan="3" class="muted">No payments that month.</td></tr>{% endfor %}</tbody>
+</table>
+
+<h2>Latest transfers</h2>
+<table>
+  <thead><tr><th>#</th><th>From</th><th>To</th><th class="num">Amount</th><th>Status</th><th>When</th></tr></thead>
+  <tbody>{% for t in transfers %}
+    <tr><td>{{ t.transfer_id }}</td><td><a href="/accounts/{{ t.from_account_id }}">#{{ t.from_account_id }}</a></td>
+      <td><a href="/accounts/{{ t.to_account_id }}">#{{ t.to_account_id }}</a></td><td class="num">{{ t.amount | money }}</td>
+      <td>{{ t.status }}</td><td class="nowrap">{{ t.created_at | dt }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Help articles{% endblock %}
+{% block content %}
+<h1>Help articles</h1>
+<p class="muted">The assistant answers policy questions from these passages. Saving re-computes the passage's embedding.</p>
+<details class="card"><summary><strong>Add a passage</strong></summary>
+  <form method="post" action="/admin/docs">
+    <label>Title <input name="doc_title" maxlength="255" required></label>
+    <label>Text <textarea name="chunk_text" rows="3" required></textarea></label>
+    <button type="submit">Add</button>
+  </form>
+</details>
+{% for d in rows %}
+<form class="card" method="post" action="/admin/docs">
+  <input type="hidden" name="chunk_id" value="{{ d.chunk_id }}">
+  <label>#{{ d.chunk_id }} · Title {% if not d.embedded %}<span class="tag warn">not embedded</span>{% endif %}
+    <input name="doc_title" value="{{ d.doc_title }}" maxlength="255" required></label>
+  <label>Text <textarea name="chunk_text" rows="2" required>{{ d.chunk_text }}</textarea></label>
+  <button type="submit">Save</button>
+</form>
+{% endfor %}
+{% endblock %}

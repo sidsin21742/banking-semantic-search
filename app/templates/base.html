@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bank{% endblock %} · Semantic Bank</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Semantic Bank</a>
+  {% if user %}
+  <nav>
+    {% if user.role == 'admin' %}
+      <a href="/admin">Reports</a>
+      <a href="/admin/customers">Customers</a>
+      <a href="/admin/docs">Help articles</a>
+      <a href="/admin/chats">Assistant logs</a>
+      <a href="/search">Search</a>
+    {% else %}
+      <a href="/dashboard">Accounts</a>
+      <a href="/transfer">Transfer</a>
+      <a href="/search">Search</a>
+      <a href="/chat">Assistant</a>
+    {% endif %}
+  </nav>
+  <form class="logout" method="post" action="/logout">
+    <span class="who">{{ user.name }} · {{ user.role }}</span>
+    <button type="submit" class="link">Log out</button>
+  </form>
+  {% endif %}
+</header>
+<main>
+  {% for f in flashes %}<div class="flash {{ f.kind }}">{{ f.message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

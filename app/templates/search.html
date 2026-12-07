@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1>Search transactions</h1>
+<form class="inline search" method="get" action="/search">
+  <input name="q" value="{{ q }}" placeholder="e.g. getting around the city" autofocus>
+  <select name="mode">
+    {% for m, label in [('compare', 'Compare all three'), ('keyword', 'Keyword (full-text)'), ('semantic', 'Semantic (exact)'), ('hnsw', 'Semantic (HNSW index)')] %}
+      <option value="{{ m }}" {{ 'selected' if m == mode }}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="k">{% for n in [5, 10, 20] %}<option {{ 'selected' if n == k }}>{{ n }}</option>{% endfor %}</select>
+  <button type="submit">Search</button>
+</form>
+<p class="muted small">Try:
+  {% for e in examples %}<a href="/search?q={{ e | urlencode }}&mode={{ mode }}">{{ e }}</a>{{ ' · ' if not loop.last }}{% endfor %}
+  {% if user.role == 'admin' %}<br>As an admin you are searching all customers' transactions.{% endif %}
+</p>
+
+{% set titles = {'keyword': 'Keyword (PostgreSQL full-text)', 'semantic': 'Semantic — exact nearest neighbours', 'hnsw': 'Semantic — HNSW approximate index'} %}
+<div class="{{ 'columns' if results | length > 1 }}">
+{% for m, r in results.items() %}
+  <section>
+    <h2>{{ titles[m] }}</h2>
+    <p class="muted small">{{ r.rows | length }} results · {{ '%.1f' | format(r.ms) }} ms
+      {% if r.overlap is not none and r.overlap is defined %} · {{ '%.0f' | format(r.overlap * 100) }}% overlap with exact{% endif %}</p>
+    {% set txns = r.rows %}{% set show_score = true %}{% set show_account = results | length == 1 %}
+    {% include "_txn_table.html" %}
+  </section>
+{% endfor %}
+</div>
+{% endblock %}

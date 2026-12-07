@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1>Customers</h1>
+<form class="inline" method="get">
+  <input name="q" value="{{ q }}" placeholder="Name, email or customer ID">
+  <button type="submit">Search</button>{% if q %} <a href="/admin/customers">Clear</a>{% endif %}
+</form>
+<table>
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th><th class="num">Accounts</th><th class="num">Total balance</th><th>Joined</th></tr></thead>
+  <tbody>{% for c in rows %}
+    <tr><td>{{ c.user_id }}</td><td><a href="/admin/customers/{{ c.user_id }}">{{ c.name }}</a></td><td>{{ c.email }}</td>
+      <td class="num">{{ c.n_accounts }}</td><td class="num">{{ c.total_balance | money }}</td><td class="nowrap">{{ c.created_at | dt('%b %d, %Y') }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No customers found.</td></tr>{% endfor %}</tbody>
+</table>
+<div class="pager">
+  {% if page > 1 %}<a href="?q={{ q | urlencode }}&page={{ page - 1 }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ page }}</span>
+  {% if has_next %}<a href="?q={{ q | urlencode }}&page={{ page + 1 }}">Next →</a>{% endif %}
+</div>
+{% endblock %}

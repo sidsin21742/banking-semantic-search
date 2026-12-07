@@ -1,0 +1,29 @@
+{
+  "_about": "Evaluation queries. Ground truth is defined by a rule per query (merchants / categories / transaction types / description pattern, all conditions AND-ed), written before looking at any search results. Group 'keyword' = queries containing the exact words found in the data; group 'semantic' = queries that only match by meaning.",
+  "queries": [
+    {"id": "K1", "group": "keyword", "query": "Starbucks", "relevant": {"merchants": ["Starbucks"]}},
+    {"id": "K2", "group": "keyword", "query": "Netflix subscription", "relevant": {"merchants": ["Netflix"]}},
+    {"id": "K3", "group": "keyword", "query": "Uber", "relevant": {"merchants": ["Uber"]}},
+    {"id": "K4", "group": "keyword", "query": "Con Edison electric bill", "relevant": {"merchants": ["Con Edison"]}},
+    {"id": "K5", "group": "keyword", "query": "Trader Joe's", "relevant": {"merchants": ["Trader Joe's"]}},
+    {"id": "K6", "group": "keyword", "query": "ATM cash withdrawal", "relevant": {"txn_types": ["withdrawal"]}},
+    {"id": "K7", "group": "keyword", "query": "payroll direct deposit", "relevant": {"description_regex": "^Payroll direct deposit"}},
+    {"id": "K8", "group": "keyword", "query": "Amazon order", "relevant": {"merchants": ["Amazon"]}},
+    {"id": "K9", "group": "keyword", "query": "rent share to roommate", "relevant": {"description_regex": "^Rent share to roommate$"}},
+    {"id": "K10", "group": "keyword", "query": "Delta flight", "relevant": {"merchants": ["Delta Air Lines"]}},
+
+    {"id": "S1", "group": "semantic", "query": "getting around the city", "relevant": {"categories": ["transportation"]}},
+    {"id": "S2", "group": "semantic", "query": "eating out at restaurants", "relevant": {"categories": ["food"]}},
+    {"id": "S3", "group": "semantic", "query": "buying food for the house", "relevant": {"categories": ["groceries"]}},
+    {"id": "S4", "group": "semantic", "query": "monthly household bills", "relevant": {"categories": ["utilities"]}},
+    {"id": "S5", "group": "semantic", "query": "movies, music and streaming", "relevant": {"categories": ["entertainment"]}},
+    {"id": "S6", "group": "semantic", "query": "doctor visits and medicine", "relevant": {"merchants": ["CVS Pharmacy", "Walgreens", "One Medical", "NYU Langone", "Zocdoc Dentist", "Warby Parker"]}},
+    {"id": "S7", "group": "semantic", "query": "working out", "relevant": {"merchants": ["Planet Fitness", "Equinox"]}},
+    {"id": "S8", "group": "semantic", "query": "school and learning expenses", "relevant": {"categories": ["education"]}},
+    {"id": "S9", "group": "semantic", "query": "vacation and trips out of town", "relevant": {"categories": ["travel"]}},
+    {"id": "S10", "group": "semantic", "query": "salary", "relevant": {"txn_types": ["deposit"], "description_regex": "^(Payroll|Graduate stipend|Scholarship)"}},
+    {"id": "S11", "group": "semantic", "query": "coffee", "relevant": {"merchants": ["Starbucks", "Dunkin'"]}},
+    {"id": "S12", "group": "semantic", "query": "money put aside for later", "relevant": {"txn_types": ["transfer_out"], "description_regex": "^(Move to savings|Savings top-up|Monthly savings transfer|Emergency fund)$"}},
+    {"id": "S13", "group": "semantic", "query": "new clothes", "relevant": {"merchants": ["Uniqlo", "Zara", "Nike"]}}
+  ]
+}

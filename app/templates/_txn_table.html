@@ -1,0 +1,23 @@
+{# Reusable transaction table. Expects `txns`; optional `show_score`, `show_account`. #}
+<table>
+  <thead><tr>
+    <th>Date</th>{% if show_account %}<th>Account</th>{% endif %}<th>Description</th><th>Merchant</th>
+    <th>Type</th><th class="num">Amount</th>{% if show_score %}<th class="num">Score</th>{% endif %}
+  </tr></thead>
+  <tbody>
+  {% for t in txns %}
+    <tr>
+      <td class="nowrap">{{ t.created_at | dt('%b %d, %Y') }}</td>
+      {% if show_account %}<td><a href="/accounts/{{ t.account_id }}">#{{ t.account_id }}</a></td>{% endif %}
+      <td>{{ t.description }}</td>
+      <td>{{ t.merchant or '' }}{% if t.category %} <span class="tag">{{ t.category }}</span>{% endif %}</td>
+      <td>{{ t.txn_type | replace('_', ' ') }}</td>
+      <td class="num {{ 'in' if t.txn_type in ('deposit', 'transfer_in') else 'out' }}">
+        {{ '+' if t.txn_type in ('deposit', 'transfer_in') else '−' }}{{ t.amount | money }}</td>
+      {% if show_score %}<td class="num">{{ '%.3f' | format(t.score) }}</td>{% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">No transactions.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Accounts{% endblock %}
+{% block content %}
+<h1>Your accounts</h1>
+<div class="cards">
+  {% for a in accounts %}
+  <a class="card account" href="/accounts/{{ a.account_id }}">
+    <div class="muted">{{ a.account_type | capitalize }} · #{{ a.account_id }}
+      {% if a.status != 'active' %}<span class="tag warn">{{ a.status }}</span>{% endif %}</div>
+    <div class="big">{{ a.balance | money }}</div>
+  </a>
+  {% else %}
+  <p class="muted">You don't have any accounts yet. An administrator can open one for you.</p>
+  {% endfor %}
+</div>
+{% if accounts %}<p>Total across accounts: <strong>{{ total | money }}</strong> · <a href="/transfer">Make a transfer →</a></p>{% endif %}
+
+<h2>Recent activity</h2>
+{% set txns = recent %}{% set show_account = true %}
+{% include "_txn_table.html" %}
+{% endblock %}
